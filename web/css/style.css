@@ -1,0 +1,221 @@
+/* ===== ISP 可以这样学 · 统一样式 ===== */
+
+:root {
+  --bg: #0d1117;
+  --bg-soft: #161b22;
+  --bg-card: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --accent: #2f81f7;      /* 主蓝，点缀 */
+  --accent-2: #d73a49;    /* Bayer 红 */
+  --accent-3: #238636;    /* Bayer 绿 */
+  --accent-4: #1f6feb;    /* Bayer 蓝 */
+  --code-bg: #0d1117;
+  --radius: 8px;
+  --maxw: 880px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* 顶部导航 */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header .inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.site-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.site-title .bayer {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+.site-title .bayer span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 -1px;
+}
+.site-nav a {
+  color: var(--text-dim);
+  margin-left: 18px;
+  font-size: 14px;
+}
+.site-nav a:hover { color: var(--text); }
+
+/* 主容器 */
+main {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* 首页 Hero */
+.hero {
+  padding: 32px 0 8px;
+}
+.hero h1 {
+  font-size: 34px;
+  margin: 0 0 12px;
+  letter-spacing: 1px;
+}
+.hero .tagline {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin: 0 0 8px;
+}
+.hero .desc {
+  font-size: 15px;
+  color: var(--text);
+  margin: 16px 0 0;
+  max-width: 680px;
+}
+
+/* 章节列表 */
+.toc-part {
+  margin: 40px 0 8px;
+}
+.toc-part h2 {
+  font-size: 22px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.toc-list li {
+  margin: 0;
+}
+.toc-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.toc-list a:hover {
+  background: var(--bg-card);
+  text-decoration: none;
+}
+.toc-list .num {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 42px;
+}
+.toc-list .en {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-left: auto;
+}
+
+/* 章节占位页 */
+.chapter-head {
+  margin-bottom: 24px;
+}
+.chapter-head .crumbs {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.chapter-head h1 {
+  font-size: 28px;
+  margin: 0 0 6px;
+}
+.chapter-head .stage-en {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+/* 占位提示 */
+.placeholder-banner {
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 16px 0 28px;
+}
+
+/* 预留区块 */
+.section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+.section h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section h2 .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.section p {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* 章节翻页导航 */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+/* 页脚 */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .hero h1 { font-size: 26px; }
+  .site-nav a { margin-left: 12px; }
+}
