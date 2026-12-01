@@ -1,0 +1,47 @@
+# 大数据文件：RAW / NEF 等原始图像
+*.raw
+*.RAW
+*.nef
+*.NEF
+*.dng
+*.DNG
+*.arw
+*.ARW
+*.cr2
+*.CR2
+*.cr3
+*.CR3
+*.tif
+*.tiff
+
+# 元数据 JSON（视情况是否需要忽略，默认保留示例）
+# *_meta.json
+
+# 构建产物
+build/
+out/
+dist/
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.so
+*.a
+*.ninja
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# IDE / 编辑器
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.VC.db
+
+# 系统
+Thumbs.db
+.DS_Store
