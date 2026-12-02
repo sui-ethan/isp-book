@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1.1 一张照片是怎么来的 · 动手学 ISP</title>
+  <title>1.1 一张照片是怎么来的？ · 动手学 ISP</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
       </span>
       <nav class="site-nav">
         <a href="../index.html">目录</a>
-        <a href="p0-01-preface.html">开篇</a>
+        开篇
       </nav>
     </div>
   </header>
@@ -23,44 +23,617 @@
   <main>
     <div class="chapter-head">
       <div class="crumbs">第 1 部分 · 从光到 RAW · <a href="../index.html">目录</a></div>
-      <h1>1.1 一张照片是怎么来的</h1>
+      <h1>1.1 一张照片是怎么来的？</h1>
       <div class="stage-en">从镜头到 RAW</div>
     </div>
 
-    <div class="placeholder-banner">
-      ⚠ 本章内容尚未编写，当前为占位。<br>
-      计划范围：光如何通过镜头汇聚到传感器上；为什么每个像素只能记录一种颜色；RAW 数据在物理上意味着什么。
-    </div>
+    <article class="prose">
+      <p class="lead">
+        按下快门，不到一秒钟，你就得到了一张色彩自然、明暗得当的照片。中间发生了什么？
+        如果让你用一句话概括，你大概会说：光线进入镜头，被传感器变成数字，再经过相机的处理，最后输出一张照片。
+      </p>
 
-    <div class="section">
-      <h2><span class="dot" style="background:#d73a49"></span>原理</h2>
-      <p>这个模块解决什么问题、为什么存在、核心思路是什么。待填充。</p>
-    </div>
-    <div class="section">
-      <h2><span class="dot" style="background:#238636"></span>参数交互</h2>
-      <p>可拖动的参数、实时预览的可视化。待填充。</p>
-    </div>
-    <div class="section">
-      <h2><span class="dot" style="background:#1f6feb"></span>代码</h2>
-      <p>能跑、可复现的实现（C++ 内核 + 说明）。待填充。</p>
-    </div>
-    <div class="section">
-      <h2><span class="dot" style="background:#e3b341"></span>差分图 / 统计报告</h2>
-      <p>可验证的判据：输出、差分、统计指标，证明「对还是错」。待填充。</p>
-    </div>
-    <div class="section">
-      <h2><span class="dot" style="background:#8b949e"></span>文章</h2>
-      <p>一篇把原理讲透的配套文章。待填充。</p>
-    </div>
+      <h2>一、相机吐出来的，并不是一张图</h2>
 
-    <nav class="chapter-nav">
-      <a href="p0-01-preface.html">← 上一章：这本书是什么</a>
-      <a href="p1-02-raw-bayer.html">下一章：RAW 与 Bayer →</a>
-    </nav>
+      <p>
+        这个描述方向没错，但把最关键的一段模糊过去了。我们把它拆开看：从光线到最终那张照片，中间到底发生了什么？
+      </p>
+
+      <p>
+        先看相机刚拍完、还没做任何处理的东西，直接拿出来是什么样。你会发现它根本不像照片：
+      </p>
+
+      <ul>
+        <li>整体很暗，像欠曝了好几档；</li>
+        <li>泛着一层绿色；</li>
+        <li>表面是密密麻麻的马赛克格子，放大看，每个格子只对应红、绿、蓝里的一种；</li>
+        <li>还夹着颗粒状的噪点。</li>
+      </ul>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 272" role="img" aria-label="同一场景下的 RAW 原始数据与处理后照片的对比" style="max-width:660px;width:100%">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e40af"/>
+              <stop offset="100%" stop-color="#bfdbfe"/>
+            </linearGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#65a30d"/>
+              <stop offset="100%" stop-color="#1a2e05"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 左：RAW -->
+          <text x="150" y="26" fill="#8b949e" font-size="13" text-anchor="middle">相机刚拍完的原始数据</text>
+          <g stroke="#0d1117" stroke-width="1">
+            <rect x="60"  y="46" width="45" height="45" fill="#5a2b2b"/>
+            <rect x="105" y="46" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="150" y="46" width="45" height="45" fill="#3d2020"/>
+            <rect x="195" y="46" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="60"  y="91" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="105" y="91" width="45" height="45" fill="#2b2b52"/>
+            <rect x="150" y="91" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="195" y="91" width="45" height="45" fill="#1f1f3d"/>
+            <rect x="60"  y="136" width="45" height="45" fill="#3d2020"/>
+            <rect x="105" y="136" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="150" y="136" width="45" height="45" fill="#5a2b2b"/>
+            <rect x="195" y="136" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="60"  y="181" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="105" y="181" width="45" height="45" fill="#1f1f3d"/>
+            <rect x="150" y="181" width="45" height="45" fill="#2f4a2f"/>
+            <rect x="195" y="181" width="45" height="45" fill="#2b2b52"/>
+          </g>
+          <text x="150" y="250" fill="#8b949e" font-size="12" text-anchor="middle">暗、偏绿、一格一格、有噪点</text>
+
+          <!-- 中间：ISP -->
+          <line x1="272" y1="136" x2="404" y2="136" stroke="#2f81f7" stroke-width="2"/>
+          <polygon points="416,136 400,128 400,144" fill="#2f81f7"/>
+          <text x="344" y="124" fill="#2f81f7" font-size="14" font-weight="600" text-anchor="middle">ISP</text>
+
+          <!-- 右：照片 -->
+          <text x="530" y="26" fill="#8b949e" font-size="13" text-anchor="middle">处理后得到的照片</text>
+          <g>
+            <rect x="440" y="46" width="180" height="100" fill="url(#skyGrad)"/>
+            <circle cx="567" cy="88" r="23" fill="#fbbf24"/>
+            <rect x="440" y="146" width="180" height="80" fill="url(#groundGrad)"/>
+            <rect x="440" y="46" width="180" height="180" fill="none" stroke="#30363d" stroke-width="1"/>
+          </g>
+          <text x="530" y="250" fill="#8b949e" font-size="12" text-anchor="middle">明亮、有色、平滑</text>
+        </svg>
+        <figcaption>
+          图 1：同一个场景。左边是相机刚拍完、还没做任何处理的原始数据；右边是经过 ISP 处理后得到的照片。
+        </figcaption>
+      </div>
+
+      <p>
+        这个东西叫 <strong>RAW</strong>。这个词在英文里就是“生的、未加工”的意思，正好对应它的性质：还没经过任何加工。它是传感器的直接读数，也是整条处理链路的起点。
+      </p>
+
+      <p>
+        把 RAW 一步步加工成你最终看到的那张照片，整个过程就是 <strong>ISP（Image Signal Processor，图像信号处理）</strong>。这本书要拆的，就是这一道道工序。
+      </p>
+
+      <p>
+        所以，相机交给你的不是一张照片，而是 RAW。照片是后来一步步算出来的：
+        <strong>传感器只负责记录每个位置收到了多少光；至于这些数值怎么变成一张能看的图，全靠后面的计算。</strong>
+      </p>
+
+      <p>
+        但这一切的前提，是先搞清楚 RAW 到底是什么：它从哪来、长什么样、为什么不能直接拿来用。
+      </p>
+
+      <h2>二、这些数据从哪来：从光说起</h2>
+
+      <p>
+        RAW 是传感器的读数，而传感器的任务就是记录光。所以要理解 RAW，得先搞清楚光是什么。
+      </p>
+
+      <p>
+        你举起手机对着一个场景。场景里的物体被光源照亮，把光反射进镜头。
+      </p>
+
+      <p>
+        先建立一个概念：光的本质是电磁波，<strong>不同波长对应不同的颜色</strong>。人眼能看到的只是其中很窄的一段，大约 400 纳米（紫）到 700 纳米（红）之间。太阳光里各种波长都有，比较均匀；白炽灯偏长波，看起来偏红黄；日光灯则在几个特定波长上有尖峰。
+      </p>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 152" role="img" aria-label="可见光谱：从 400 纳米到 700 纳米，不同波长对应不同颜色" style="max-width:660px;width:100%">
+          <defs>
+            <linearGradient id="spectrum" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="#7c00a8"/>
+              <stop offset="16%"  stop-color="#3b00ff"/>
+              <stop offset="33%"  stop-color="#00c8ff"/>
+              <stop offset="50%"  stop-color="#00e000"/>
+              <stop offset="66%"  stop-color="#e8e800"/>
+              <stop offset="82%"  stop-color="#ff8c00"/>
+              <stop offset="100%" stop-color="#c80000"/>
+            </linearGradient>
+          </defs>
+          <text x="60" y="32" fill="#8b949e" font-size="13">可见光</text>
+          <rect x="60" y="46" width="560" height="52" fill="url(#spectrum)" rx="2"/>
+          <g stroke="#8b949e" stroke-width="1">
+            <line x1="60"  y1="98" x2="60"  y2="108"/>
+            <line x1="247" y1="98" x2="247" y2="108"/>
+            <line x1="433" y1="98" x2="433" y2="108"/>
+            <line x1="620" y1="98" x2="620" y2="108"/>
+          </g>
+          <g fill="#8b949e" font-size="12" text-anchor="middle">
+            <text x="60"  y="128">400 nm</text>
+            <text x="247" y="128">500 nm</text>
+            <text x="433" y="128">600 nm</text>
+            <text x="620" y="128">700 nm</text>
+          </g>
+          <g fill="#6e7681" font-size="12" text-anchor="middle">
+            <text x="60"  y="146">紫</text>
+            <text x="247" y="146">青绿</text>
+            <text x="433" y="146">橙</text>
+            <text x="620" y="146">红</text>
+          </g>
+        </svg>
+        <figcaption>
+          图 2：可见光谱。波长从左到右由短变长，落到眼睛里就被感知成不同的颜色。超出这一段的紫外和红外，人眼看不见。
+        </figcaption>
+      </div>
+
+      <p>
+        这里有个容易忽略的事实：<strong>光本身没有颜色这个属性。</strong> 波长是物理量，红、绿、蓝是人脑给不同波长贴的标签。
+      </p>
+
+      <p>
+        这个标签是怎么贴上去的？人眼视网膜上有三种感光细胞（叫视锥细胞），分别对长波、中波、短波最敏感。一束光进来，三种细胞各自给出一个响应强度，大脑把这三个数一组合，你就看到了颜色。所以颜色是三种响应的组合结果，不是光自带的属性。
+      </p>
+
+      <p>
+        相机没有视锥细胞。它只有一堆像素。所以对相机来说，问题从一开始就不是“这是什么颜色”，而是“这里有多少光”。
+      </p>
+
+      <h2>三、镜头把光聚成一个像</h2>
+
+      <p>
+        这些光要先经过镜头，才能落到传感器上。
+      </p>
+
+      <p>
+        镜头的作用是成像：把来自场景各个方向的光，汇聚到传感器平面上，在那里聚出一个清晰的像。这件事你在初中物理中见过，小孔成像、凸透镜成像，说的就是它。
+      </p>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 340" role="img" aria-label="成像原理示意图：场景中的物体经由镜头在传感器平面上形成倒立的像" style="max-width:640px;width:100%">
+          <!-- 主轴 -->
+          <line x1="40" y1="180" x2="650" y2="180" stroke="#30363d" stroke-width="1" stroke-dasharray="5 5"/>
+          <text x="52" y="172" fill="#6e7681" font-size="11">主轴</text>
+
+          <!-- 场景中的物体：向上的箭头 -->
+          <line x1="90" y1="180" x2="90" y2="104" stroke="#e6edf3" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="90,92 82,110 98,110" fill="#e6edf3"/>
+          <text x="90" y="208" fill="#8b949e" font-size="13" text-anchor="middle">场景中的物体</text>
+
+          <!-- 镜头 -->
+          <ellipse cx="310" cy="180" rx="15" ry="92" fill="rgba(47,129,247,0.08)" stroke="#2f81f7" stroke-width="2.5"/>
+          <text x="310" y="300" fill="#8b949e" font-size="13" text-anchor="middle">镜头</text>
+
+          <!-- 传感器平面 -->
+          <rect x="522" y="60" width="16" height="250" fill="rgba(230,237,243,0.07)" stroke="#30363d" stroke-width="1"/>
+          <text x="530" y="332" fill="#8b949e" font-size="13" text-anchor="middle">传感器</text>
+
+          <!-- 光线一：平行主轴入射，经透镜折射后过焦点 -->
+          <path d="M90,104 L310,104" stroke="#2f81f7" stroke-width="1.6" opacity="0.85"/>
+          <path d="M310,104 L530,256" stroke="#2f81f7" stroke-width="1.6" opacity="0.85"/>
+
+          <!-- 光线二：过透镜光心，方向不变 -->
+          <path d="M90,104 L530,256" stroke="#2f81f7" stroke-width="1.6" opacity="0.85"/>
+
+          <!-- 光线三：从物底出发沿主轴 -->
+          <path d="M90,180 L530,180" stroke="#2f81f7" stroke-width="1.2" opacity="0.45"/>
+
+          <!-- 会聚点 -->
+          <circle cx="530" cy="256" r="4" fill="#e3b341"/>
+
+          <!-- 倒立的像：向下的箭头 -->
+          <line x1="530" y1="180" x2="530" y2="256" stroke="#e3b341" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="530,268 522,250 538,250" fill="#e3b341"/>
+          <text x="552" y="222" fill="#e3b341" font-size="13">倒立的像</text>
+        </svg>
+        <figcaption>
+          图 3：镜头把场景中的光汇聚到传感器平面上。<br>
+          从物体一点发出的光线，经过镜头后重新会聚到另一侧的一点，所以像是倒立的。
+          传感器上每个位置，就这样对应着场景中的一个方向。
+        </figcaption>
+      </div>
+
+      <p>
+        至于这个像是倒着的：不用管。方向本身不影响任何数值。我们只关心每个位置收到了多少光。
+      </p>
+
+      <p>
+        光学上的细节（像差、衍射这些，以及描述成像质量的 MTF 等指标）不影响我们理解后面的处理，先跳过。这里只留一个结论：
+      </p>
+
+      <div class="callout">
+        <p><strong>传感器上的每一个位置，对应场景中的一个方向。</strong> 这就是成像的含义：两维平面的每个点，携带着场景某个方向的光强信息。</p>
+      </div>
+
+      <p>
+        顺带一提：镜头边缘的进光量比中心少，因为斜着进来的光被镜头筒和光圈挡住了一部分。这会在画面上造成“中间亮、四角暗”的效果。这是后面镜头阴影校正（LSC）要处理的问题。现在只要知道它存在。
+      </p>
+
+      <h2>四、传感器只测光强</h2>
+
+      <p>
+        光已经落在传感器平面上。接下来，传感器把它变成电信号。
+      </p>
+
+      <p>
+        传感器由几十万到上亿个像素组成。每个像素上方都有一个小透镜（片上镜头），把光聚到感光层上。它做的事非常朴素：
+      </p>
+
+      <ol>
+        <li>接收照在它上面的光子；</li>
+        <li>光子被硅吸收，激发出电子-空穴对（光电效应），其中的电子被收集起来；</li>
+        <li>收集到的电荷量转成电压，再经过 ADC（模数转换器，负责把模拟电压变成数字）转成整数。</li>
+      </ol>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 430" role="img" aria-label="单个像素的剖面：片上镜头把光聚到感光层，底部是金属配线" style="max-width:600px;width:100%">
+          <defs>
+            <pattern id="sensorTex" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#16202b"/>
+              <line x1="0.5" y1="0" x2="0.5" y2="6" stroke="#243244" stroke-width="1"/>
+            </pattern>
+            <pattern id="metalTex" width="40" height="26" patternUnits="userSpaceOnUse">
+              <rect width="40" height="26" fill="#1c2128"/>
+              <rect x="6" y="5" width="28" height="6" fill="#46536a"/>
+              <rect x="6" y="15" width="28" height="6" fill="#46536a"/>
+            </pattern>
+          </defs>
+
+          <!-- 光线 -->
+          <text x="340" y="26" fill="#8b949e" font-size="13" text-anchor="middle">光线</text>
+          <g stroke="#fbbf24" stroke-width="2" opacity="0.85">
+            <line x1="292" y1="38" x2="292" y2="60"/>
+            <line x1="340" y1="38" x2="340" y2="60"/>
+            <line x1="388" y1="38" x2="388" y2="60"/>
+          </g>
+          <g fill="#fbbf24" opacity="0.85">
+            <polygon points="292,68 287,56 297,56"/>
+            <polygon points="340,68 335,56 345,56"/>
+            <polygon points="388,68 383,56 393,56"/>
+          </g>
+
+          <!-- 片上镜头 -->
+          <path d="M220,140 A120,80 0 0,1 460,140 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
+
+          <!-- 一层薄膜（本节不标注，下一节揭晓） -->
+          <rect x="220" y="140" width="240" height="26" fill="rgba(200,214,229,0.10)" stroke="#4a5568" stroke-width="1"/>
+
+          <!-- 感光层 -->
+          <rect x="220" y="166" width="240" height="134" fill="url(#sensorTex)"/>
+
+          <!-- 金属配线 -->
+          <rect x="220" y="300" width="240" height="90" fill="url(#metalTex)"/>
+
+          <!-- 外框 -->
+          <rect x="220" y="140" width="240" height="250" fill="none" stroke="#3d5166" stroke-width="1"/>
+
+          <!-- 标注 -->
+          <g stroke="#30363d" stroke-width="1" stroke-dasharray="4 3">
+            <line x1="462" y1="100" x2="512" y2="100"/>
+            <line x1="462" y1="233" x2="512" y2="233"/>
+            <line x1="462" y1="345" x2="512" y2="345"/>
+          </g>
+          <text x="520" y="96" fill="#e6edf3" font-size="13">片上镜头</text>
+          <text x="520" y="114" fill="#8b949e" font-size="12">把散开的光聚拢下来</text>
+          <text x="520" y="229" fill="#e6edf3" font-size="13">感光层</text>
+          <text x="520" y="247" fill="#8b949e" font-size="12">光子打在这里变成电荷</text>
+          <text x="520" y="341" fill="#e6edf3" font-size="13">金属配线</text>
+          <text x="520" y="359" fill="#8b949e" font-size="12">把电信号引出来</text>
+        </svg>
+        <figcaption>
+          图 4：一个像素的剖面。最上面是片上镜头，把散开的光聚拢下来；中间一大块是感光层，光子打在这里变成电荷；底部是金属配线，负责把电信号引出来。
+        </figcaption>
+      </div>
+
+      <p>
+        注意这个过程里没有任何一步涉及颜色。<strong>一个像素，本质上就是一个光子计数器。</strong> 它测量的是“这一小块面积上落了多少光”，仅此而已。
+      </p>
+
+      <p>
+        如果只有这一层，你拍出来的会是一张灰度图：有明暗，没有颜色。就像早期的黑白相机。
+      </p>
+
+      <h2>五、可这样只有黑白，颜色从哪来</h2>
+
+      <p>
+        办法很直接：在每个像素的上面盖一片滤光片，只让某一种颜色的光通过。
+      </p>
+
+      <ul>
+        <li>盖红色滤光片 → 这个像素只测红光强度；</li>
+        <li>盖绿色滤光片 → 只测绿光强度；</li>
+        <li>盖蓝色滤光片 → 只测蓝光强度。</li>
+      </ul>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 430" role="img" aria-label="三个相邻像素的剖面：每个像素上方有自己的镜头和彩色滤光片" style="max-width:620px;width:100%">
+          <defs>
+            <pattern id="sensorTex2" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#16202b"/>
+              <line x1="0.5" y1="0" x2="0.5" y2="6" stroke="#243244" stroke-width="1"/>
+            </pattern>
+            <pattern id="metalTex2" width="40" height="26" patternUnits="userSpaceOnUse">
+              <rect width="40" height="26" fill="#1c2128"/>
+              <rect x="6" y="5" width="28" height="6" fill="#46536a"/>
+              <rect x="6" y="15" width="28" height="6" fill="#46536a"/>
+            </pattern>
+          </defs>
+
+          <!-- 光线 -->
+          <text x="330" y="22" fill="#8b949e" font-size="13" text-anchor="middle">光线</text>
+          <g stroke="#fbbf24" stroke-width="2" opacity="0.85">
+            <line x1="230" y1="34" x2="230" y2="76"/>
+            <line x1="330" y1="34" x2="330" y2="76"/>
+            <line x1="430" y1="34" x2="430" y2="76"/>
+          </g>
+          <g fill="#fbbf24" opacity="0.85">
+            <polygon points="230,84 225,72 235,72"/>
+            <polygon points="330,84 325,72 335,72"/>
+            <polygon points="430,84 425,72 435,72"/>
+          </g>
+
+          <!-- 片上镜头 -->
+          <path d="M180,140 A50,45 0 0,1 280,140 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.8"/>
+          <path d="M280,140 A50,45 0 0,1 380,140 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.8"/>
+          <path d="M380,140 A50,45 0 0,1 480,140 Z" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.8"/>
+
+          <!-- 彩色滤光片：就是上一张图里那层薄膜 -->
+          <rect x="180" y="140" width="100" height="34" fill="#c9374a"/>
+          <rect x="280" y="140" width="100" height="34" fill="#2b8a3e"/>
+          <rect x="380" y="140" width="100" height="34" fill="#2f6fd0"/>
+          <text x="230" y="162" fill="#ffffff" font-size="12" text-anchor="middle">红</text>
+          <text x="330" y="162" fill="#ffffff" font-size="12" text-anchor="middle">绿</text>
+          <text x="430" y="162" fill="#ffffff" font-size="12" text-anchor="middle">蓝</text>
+
+          <!-- 感光层 -->
+          <rect x="180" y="174" width="300" height="136" fill="url(#sensorTex2)"/>
+
+          <!-- 金属配线 -->
+          <rect x="180" y="310" width="300" height="90" fill="url(#metalTex2)"/>
+
+          <!-- 外框与像素分隔 -->
+          <rect x="180" y="140" width="300" height="260" fill="none" stroke="#3d5166" stroke-width="1"/>
+          <g stroke="#3d5166" stroke-width="1">
+            <line x1="280" y1="174" x2="280" y2="400"/>
+            <line x1="380" y1="174" x2="380" y2="400"/>
+          </g>
+
+          <!-- 标注 -->
+          <g stroke="#30363d" stroke-width="1" stroke-dasharray="4 3">
+            <line x1="481" y1="100" x2="518" y2="100"/>
+            <line x1="481" y1="157" x2="518" y2="157"/>
+            <line x1="481" y1="242" x2="518" y2="242"/>
+            <line x1="481" y1="355" x2="518" y2="355"/>
+          </g>
+          <text x="526" y="96" fill="#e6edf3" font-size="13">片上镜头</text>
+          <text x="526" y="114" fill="#8b949e" font-size="12">把光聚拢下来</text>
+          <text x="526" y="153" fill="#e6edf3" font-size="13">彩色滤光片</text>
+          <text x="526" y="171" fill="#8b949e" font-size="12">只让一种颜色通过</text>
+          <text x="526" y="238" fill="#e6edf3" font-size="13">感光层</text>
+          <text x="526" y="256" fill="#8b949e" font-size="12">光子变成电荷</text>
+          <text x="526" y="351" fill="#e6edf3" font-size="13">金属配线</text>
+          <text x="526" y="369" fill="#8b949e" font-size="12">把电信号引出来</text>
+        </svg>
+        <figcaption>
+          图 5：就是在上一张图的感光层上面，加了一层彩色滤光片。每个像素的滤光片只放行一种颜色，所以这个像素只能测到那一种光的强度。
+        </figcaption>
+      </div>
+
+      <p>
+        于是每个像素只知道自己那一种颜色的数值。<strong>这就是 RAW 中马赛克的由来。</strong>
+      </p>
+
+      <h3>为什么是 Bayer 排列？为什么绿色有两倍？</h3>
+
+      <p>
+        最常用的排列叫 <strong>Bayer 阵列</strong>（也叫 Bayer CFA，CFA = Color Filter Array，彩色滤光片阵列），以柯达的 Bryce Bayer 命名。规则很简单：每 2×2 个像素为一个循环，每个循环里放两个绿、一个红、一个蓝。最常见的一种排法是 RGGB（R 是红、G 是绿、B 是蓝）：
+      </p>
+
+      <div class="figure">
+        <div class="bayer-diagram">
+          <div class="bayer-grid">
+            <div class="bayer-cell r" data-ch="R">R</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell r" data-ch="R">R</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell b" data-ch="B">B</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell b" data-ch="B">B</div>
+
+            <div class="bayer-cell r" data-ch="R">R</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell r" data-ch="R">R</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell b" data-ch="B">B</div>
+            <div class="bayer-cell g" data-ch="G">G</div>
+            <div class="bayer-cell b" data-ch="B">B</div>
+          </div>
+          <div class="bayer-readout" id="bayer-readout">把鼠标移到任意一个格子上</div>
+        </div>
+        <figcaption>
+          图 6：从正上方俯视滤光片层，就是这样一排排的彩色格子。这个 2×2 的图案在整个传感器上不断平铺。<br>
+          绿色格子占了一半，红和蓝各占四分之一。
+        </figcaption>
+      </div>
+
+      <p>
+        这个比例不是随便定的，背后有原因：
+      </p>
+
+      <p>
+        关键在于人眼怎么看东西。<strong>人眼判断画面清不清楚，主要靠亮暗差异，而亮度信息绝大部分来自绿色通道。</strong> 所以把一半像素分给绿色，等于把一半的采样点都花在了清晰度上。绿色像素越多，亮暗过渡就越细腻，画面看着就越清楚。
+      </p>
+
+      <p>
+        那红和蓝为什么可以少放？因为<strong>人眼分辨颜色的能力，比分辨亮暗的能力差得多</strong>。相邻两个点的颜色只差一点点，你根本看不出来。所以红、蓝像素稀疏一些，画面也不会显得糊。
+      </p>
+
+      <p>
+        换句话说，像素总数不变，就得决定这些像素怎么分配。<strong>分给绿色的多，清晰度就保得住；分给红蓝的少，颜色会糙一点，但人眼基本看不出来。</strong>
+      </p>
+
+      <p>
+        不过不管怎么排，每个像素终究只测到一种颜色，另外两种是空的。要凑出一张完整的彩色图，就得把缺的值补上。这个补的过程叫<strong>插值</strong>，简单说就是用周围像素的值，推测出这个位置缺的那个颜色大约是多少。这就是去马赛克（Demosaic）的任务。
+      </p>
+
+      <div class="callout">
+        <div class="callout-title">除了 RGGB，还有别的排列</div>
+        <p>
+          实际产品里还有 GRBG、GBRG、BGGR 等变体，区别只是红点的起始位置不同。此外还有 X-Trans、Quad Bayer 这类结构，规则跟 Bayer 不一样，这里先不展开。
+        </p>
+        <p>
+          本书统一采用 RGGB。这些排列怎么区分、怎么从文件里认出来，会在讲 RAW 数据格式时统一说明。
+        </p>
+      </div>
+
+      <h2>六、回到主线：把电荷变成数字</h2>
+
+      <p>
+        前面为了讲清颜色，我们绕了个弯。现在回到那条线：光在传感器上变成电荷之后，还要再走一步，才能变成计算机能处理的数字。
+      </p>
+
+      <p>
+        模拟电压经过模数转换（ADC），变成整数存下来。这个整数具体怎么记，涉及两个概念：
+      </p>
+
+      <ul>
+        <li><strong>位深（bit）</strong>：一个像素用几位二进制来记这个整数。10 bit 意味着亮度被切成 2<sup>10</sup> = 1024 个等级，12 bit 是 4096 个。位数越多，越能分辨细微的明暗差别。常见的是 10、12、14 bit。</li>
+        <li><strong>uint16</strong>：16 位无符号整数，能表示 0~65535，没有负数。原始数据不管实际几位，通常都统一装进 uint16 里处理，多出来的高位空着。</li>
+      </ul>
+
+      <p>
+        更要紧的是，这一步产生的数据有两个性质，会一路影响后面所有章节：
+      </p>
+
+      <p>
+        <strong>第一，它是线性的。</strong> 数值正比于光子数：光子多一倍，数值就大一倍（在饱和之前）。传感器是一个忠实的测量仪器，它不会“为了让画面好看”而做任何加工。
+      </p>
+
+      <p>
+        <strong>第二，它有一个非零的零点。</strong> 即使完全没有光照（盖上镜头盖），读数也不是 0，而是一个小的正数。原因有两方面：一是<strong>暗电流</strong>，即硅材料在常温下，即使没有光也会自发产生少量电子；二是读出电路的固定偏置。这个不为零的基础值，就叫<strong>黑电平（black level）</strong>。
+      </p>
+
+      <p>
+        这两个性质，直接决定了后面两件事：
+      </p>
+
+      <ul>
+        <li>因为人眼和显示器对亮度的响应不是线性的，直接显示线性数据会偏暗，需要伽马校正；</li>
+        <li>因为零点不为零 → 第一步必须做黑电平校正（BLC）。</li>
+      </ul>
+
+      <h2>七、所以，RAW 到底是什么</h2>
+
+      <p>
+        到这里，从光到数字的链条走完了。可以给 RAW 一个准确的定义了：
+      </p>
+
+      <blockquote>
+        <p>
+          <strong>RAW 是传感器读数的直接记录：每个像素一个整数，代表这个位置、这个颜色通道上有多少光。</strong>
+          它没有做过白平衡、没有做过去马赛克、没有做过色彩校正、没有做过伽马。任何“为了好看”的处理，都还没有发生。
+        </p>
+      </blockquote>
+
+      <p>
+        这句话里有两处需要补充说明。
+      </p>
+
+      <p>
+        一是<strong>通道</strong>：它指的就是红、绿、蓝中的某一种。每个像素只有一个通道有值，另外两个是空的。
+      </p>
+
+      <p>
+        二是后面那四个名词（白平衡、去马赛克、色彩校正、伽马）：这些后面都会讲到，这里先不细说。重点是：<strong>这些处理一件都还没做。</strong>
+      </p>
+
+      <p>
+        RAW 文件的封装各家不同，但核心内容只有两样：<strong>像素值</strong>，以及描述这些值的<strong>元数据</strong>（比如 Bayer 怎么排、黑电平是多少，有些格式还记录白平衡系数）。只要解出这两样，后面的处理逻辑就是通用的。
+      </p>
+
+      <p>
+        换个说法：<strong>RAW 是食材，照片是菜。ISP 是厨房。</strong> 食材本身不能吃，但它决定了这桌菜的上限。
+      </p>
+
+      <h2>八、这些缺陷，正是 ISP 存在的理由</h2>
+
+      <p>
+        把上面所有内容串起来会发现一件事：RAW 里每一个不好看的地方，都对应着 ISP 里的一道工序。这不是巧合。<strong>ISP 的每一个模块，本质上都是在修补 RAW 的某一处先天不足。</strong>
+      </p>
+
+      <p>
+        下面这张表把 RAW 的各种问题和后面要讲的模块对应了起来。表里有些词你现在还不认识，不用担心，后面都会讲到。每个模块会讲清楚：问题长什么样、为什么会产生、怎么修补、怎么验证对不对。
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>RAW 的缺陷 / 需求</th><th>成因</th><th>对应模块</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>零点不为零</td><td>传感器暗电流、电路偏置</td><td>BLC</td></tr>
+            <tr><td>个别像素失效</td><td>传感器制造缺陷</td><td>DPC</td></tr>
+            <tr><td>四角偏暗</td><td>镜头渐晕（边缘进光少）</td><td>LSC</td></tr>
+            <tr><td>随机噪点</td><td>光子散粒噪声 + 读出噪声</td><td>RAW NR / Color NR</td></tr>
+            <tr><td>每像素只有一种颜色</td><td>CFA 滤光片</td><td>Demosaic</td></tr>
+            <tr><td>整体偏色</td><td>光源色温 ≠ 传感器白点</td><td>AWB</td></tr>
+            <tr><td>颜色不准确</td><td>滤光片透过率不是理想 RGB</td><td>CCM</td></tr>
+            <tr><td>直接看偏暗</td><td>显示端的非线性没被补偿</td><td>Gamma</td></tr>
+            <tr><td>明暗难以兼顾</td><td>场景动态范围超过显示范围</td><td>Tone Map</td></tr>
+            <tr><td>边缘发软</td><td>镜头解析力 + 去马赛克插值</td><td>Sharpen</td></tr>
+            <tr><td>输出格式不匹配</td><td>编码、显示需要 YUV 等空间</td><td>CSC</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>九、小结</h2>
+
+      <ul>
+        <li>照片是算出来的，不是拍出来的。传感器只负责测量光的强弱。</li>
+        <li>颜色是靠滤光片得到的：每个像素只允许一种颜色通过，也就只记录到一种颜色。</li>
+        <li>RAW 是传感器直接输出的线性量化数据，保留着 CFA 采样结构和黑电平偏移。它是成像的起点，不是图像本身。</li>
+        <li>ISP 的工序，一部分在修正 RAW 的先天不足，一部分在为后续使用做准备。</li>
+      </ul>
+
+      <p>
+        接下来具体看 RAW 这份数据在文件里到底长什么样：<code>uint16</code> 怎么排、Bayer 怎么对齐、读进来之后怎么确认自己没搞错。
+      </p>
+
+      <nav class="chapter-nav">
+        <a href="p0-01-preface.html">← 上一章：这本书是什么</a>
+        <a href="p1-02-raw-bayer.html">下一章：RAW 与 Bayer →</a>
+      </nav>
+    </article>
   </main>
 
   <footer class="site-footer">
     伊三木 · 拆开 ISP，一个模块一个模块讲透 · 可运行、可验证
   </footer>
+
+  <script>
+    (function () {
+      var names = { R: '红光', G: '绿光', B: '蓝光' };
+      var out = document.getElementById('bayer-readout');
+      var cells = document.querySelectorAll('.bayer-cell');
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].addEventListener('mouseenter', function () {
+          var ch = this.getAttribute('data-ch');
+          out.textContent = '这个像素只记录' + names[ch] + '的强度，另外两种颜色，它一无所知。';
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
